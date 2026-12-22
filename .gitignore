@@ -1,0 +1,8 @@
+build/classes/
+build/orig_classes/
+build/META-INF/
+build/NgocRongOff-*.jar
+build/StripClass.class
+build/.auto_deps_*
+.DS_Store
+build/src_fixed/
