@@ -1,0 +1,196 @@
+Summary for NgocRongChay-r514.jar
+Decompiled with CFR 0.152
+
+
+a.ap
+----------------------------
+
+run()
+  Unable to fully structure code
+
+
+a.am
+----------------------------
+
+ak()
+  Unable to fully structure code
+a(boolean boolean )
+  Unable to fully structure code
+
+
+a.aa_0
+----------------------------
+
+bs()
+  Unable to fully structure code
+ah(a.q_0 )
+  Unable to fully structure code
+bK()
+  Unable to fully structure code
+
+
+a.G
+----------------------------
+
+aE()
+  Unable to fully structure code
+
+
+a.g_0
+----------------------------
+
+b(a.av_0 )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [0[TRYBLOCK]], but top level block is 102[CASE]
+g(a.av_0 )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [0[TRYBLOCK]], but top level block is 28[SWITCH]
+
+
+a.j_0
+----------------------------
+
+b(a.av_0 )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [0[TRYBLOCK]], but top level block is 8[SWITCH]
+
+
+a.ai_0
+----------------------------
+
+w(int )
+  Unable to fully structure code
+
+
+a.a.R
+----------------------------
+
+aE()
+  Loose catch block
+a(int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [3[TRYBLOCK]], but top level block is 18[WHILELOOP]
+
+
+a.a.aa
+----------------------------
+
+aH(int )
+  Unable to fully structure code
+
+
+a.a.k_0
+----------------------------
+
+i(a.a.H )
+  Loose catch block
+
+
+a.a.n
+----------------------------
+
+ar()
+  Loose catch block
+
+
+a.a.ad
+----------------------------
+
+mapStateMatches(int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [6[TRYBLOCK]], but top level block is 23[FORLOOP]
+
+
+a.a.aJ
+----------------------------
+
+y(int )
+  Loose catch block
+
+
+patch.NamekRepair
+----------------------------
+
+repair()
+  Unable to fully structure code
+
+
+patch.BadgeDataEffect
+----------------------------
+
+load(int )
+  Loose catch block
+
+
+patch.PrivateZone
+----------------------------
+
+rmsRead()
+  Loose catch block
+
+
+patch.GokuUiSpecialCombat
+----------------------------
+
+beamMask(int int )
+  Loose catch block
+
+
+patch.GokuUiAltSpecial
+----------------------------
+
+mask(int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [6[TRYBLOCK]], but top level block is 23[FORLOOP]
+
+
+patch.GokuUiThirdSpecial
+----------------------------
+
+loadMask(int int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [4[TRYBLOCK]], but top level block is 20[FORLOOP]
+
+
+patch.GokuUiSparkingCombat
+----------------------------
+
+loadMask(int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [4[TRYBLOCK]], but top level block is 20[FORLOOP]
+loadFistMask(int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [4[TRYBLOCK]], but top level block is 20[FORLOOP]
+
+
+patch.GokuUiKameCombat
+----------------------------
+
+mask(int int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [4[TRYBLOCK]], but top level block is 20[FORLOOP]
+
+
+patch.GokuUiSecretCombat
+----------------------------
+
+mask(int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [4[TRYBLOCK]], but top level block is 20[FORLOOP]
+
+
+patch.GokuUiZIntro
+----------------------------
+
+render(a.c_0 a.q_0 )
+  Unable to fully structure code
+
+
+patch.EgoSpecialCombat
+----------------------------
+
+mask(int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [4[TRYBLOCK]], but top level block is 20[FORLOOP]
+
+
+patch.EgoSparkingCombat
+----------------------------
+
+mask(int )
+  Exception : org.benf.cfr.reader.util.ConfusedCFRException: Tried to end blocks [4[TRYBLOCK]], but top level block is 20[FORLOOP]
+
+
+a.c_0
+----------------------------
+
+d()
+  Unable to fully structure code
