@@ -23,3 +23,7 @@ BagGrid
 # Nhóm 5 - Nâng cấp
 # Popup nâng cấp có x1 / x10 / x100, dừng khi thành công, không animation (kèm build/hooks/UpgradeMutipleTimesHook.java)
 UpgradeMutipleTimes
+
+# Nhóm 6 - Cửa hàng
+# Nút "Mua nhiều": popup nhập số lượng, giá = đơn giá x số lượng (kèm build/hooks/PurchaseItemMultipleTimesHook.java)
+PurchaseItemMultipleTimes
