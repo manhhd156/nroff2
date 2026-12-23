@@ -1,0 +1,10 @@
+# Class trong JAR gốc cần FrameClass (thêm StackMapTable + tính lại max stack)
+# để J2ME Loader dex được. inject.sh tự thêm class lỗi khi d8 báo lỗi — cập nhật list này.
+# Format: mỗi dòng 1 class relpath.
+a/a/N.class
+a/a/V.class
+a/a/B.class
+a/g.class
+a/a/W.class
+patch/AngelCraft.class
+a/aa.class

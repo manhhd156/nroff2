@@ -576,6 +576,100 @@ done < <(find "${CLASSES_DIR}" -type f -name '*.class' \
     jar uf "${OUT_JAR}" "${INJECT_ARGS[@]}"
 ) || die "jar uf thất bại"
 
+# ---------- Step 5b: Dex-compat (J2ME Loader "Dexing error") ----------
+# Một số class trong JAR gốc làm D8 crash / dx báo stack overflow. FrameClass
+# nâng các class trong dexfix.list lên v50 + tính lại StackMapTable/max stack.
+# Sau đó nếu có d8, chạy thử dex cả JAR; class nào còn lỗi được tự sửa thêm.
+# Tắt: NO_DEXFIX=Y. Bỏ bước d8 check: NO_DEX_CHECK=Y.
+if [[ "${NO_DEXFIX:-0}" != "Y" ]]; then
+    bclog "Bước 5b — Dex-compat fix (J2ME Loader)"
+    _find_jar() { # $1 = artifact (asm | asm-tree)
+        local p
+        for p in \
+            "/opt/homebrew/share/android-commandlinetools/cmdline-tools/latest/lib/external/org/ow2/asm/$1/9.7/$1-9.7.jar" \
+            "/usr/local/share/android-commandlinetools/cmdline-tools/latest/lib/external/org/ow2/asm/$1/9.7/$1-9.7.jar" \
+            "$(find /opt/homebrew /usr/local -name "$1-9*.jar" 2>/dev/null | head -1)"; do
+            [[ -n "$p" && -f "$p" ]] && { echo "$p"; return; }
+        done
+    }
+    DF_ASM="$(_find_jar asm)"
+    [[ -n "${DF_ASM}" ]] || die "Không tìm thấy ASM jar (cần cho dex-compat fix; NO_DEXFIX=Y để bỏ qua)"
+    DF_CP="${SCRIPT_DIR}:${DF_ASM}"
+    if [[ ! -f "${SCRIPT_DIR}/FrameClass.class" || "${SCRIPT_DIR}/FrameClass.java" -nt "${SCRIPT_DIR}/FrameClass.class" ]]; then
+        javac -nowarn -d "${SCRIPT_DIR}" -cp "${DF_ASM}" "${SCRIPT_DIR}/FrameClass.java" || die "Compile FrameClass thất bại"
+    fi
+    DEXFIX_DIR="${WORK_BASE}/dexfix"
+    # $@ = class relpaths; bỏ qua class vừa compile từ patch (đã có frame)
+    _dexfix() {
+        local c t skip todo=()
+        for c in "$@"; do
+            skip=0
+            for t in "${TARGETS[@]}"; do [[ "$c" == "patch/${t}.class" ]] && skip=1; done
+            [[ $skip -eq 0 ]] && todo+=("$c")
+        done
+        [[ ${#todo[@]} -gt 0 ]] || return 0
+        rm -rf "${DEXFIX_DIR}" && mkdir -p "${DEXFIX_DIR}"
+        ( cd "${DEXFIX_DIR}" && jar xf "${OUT_JAR}" "${todo[@]}" ) || die "Extract dexfix class thất bại"
+        for c in "${todo[@]}"; do
+            [[ -f "${DEXFIX_DIR}/${c}" ]] || die "dexfix: không thấy ${c} trong JAR"
+        done
+        ( cd "${DEXFIX_DIR}" && java -cp "${DF_CP}" FrameClass "${SRC_JAR}" "${todo[@]}" >/dev/null ) \
+            || die "FrameClass thất bại"
+        ( cd "${DEXFIX_DIR}" && jar uf "${OUT_JAR}" "${todo[@]}" ) || die "jar uf (dexfix) thất bại"
+        bclog "Dex-compat: sửa ${#todo[@]} class: ${todo[*]}"
+    }
+    DF_LIST=()
+    if [[ -f "${SCRIPT_DIR}/dexfix.list" ]]; then
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            line="${line%%#*}"; line="$(echo "$line" | tr -d '[:space:]')"
+            [[ -n "$line" ]] && DF_LIST+=("$line")
+        done < "${SCRIPT_DIR}/dexfix.list"
+    fi
+    [[ ${#DF_LIST[@]} -gt 0 ]] && _dexfix "${DF_LIST[@]}"
+
+    # Mỗi phiên bản D8 crash ở class khác nhau, không rõ J2ME Loader nhúng bản nào
+    # → check với mọi d8 tìm thấy (cmdline-tools mới + build-tools cũ).
+    D8_BINS=()
+    for p in "$(command -v d8 2>/dev/null || true)" \
+             /opt/homebrew/share/android-commandlinetools/cmdline-tools/latest/bin/d8 \
+             /usr/local/share/android-commandlinetools/cmdline-tools/latest/bin/d8 \
+             /opt/homebrew/share/android-commandlinetools/build-tools/*/d8 \
+             "${HOME}"/Library/Android/sdk/build-tools/*/d8; do
+        [[ -n "$p" && -x "$p" ]] || continue
+        printf '%s\n' ${D8_BINS[@]+"${D8_BINS[@]}"} | grep -qx "$p" || D8_BINS+=("$p")
+    done
+    if [[ "${NO_DEX_CHECK:-0}" == "Y" ]]; then
+        bclog "NO_DEX_CHECK=Y → bỏ qua d8 check"
+    elif [[ ${#D8_BINS[@]} -eq 0 ]]; then
+        warn "Không thấy d8 → không kiểm tra được JAR có dex được không"
+    else
+      for D8_BIN in "${D8_BINS[@]}"; do
+        bclog "d8 check: ${D8_BIN}"
+        DEX_OUT="${WORK_BASE}/dex_check"
+        DEX_LOG="${WORK_BASE}/dex_check.log"
+        NEW_FIX=()
+        for _i in $(seq 1 30); do
+            rm -rf "${DEX_OUT}" && mkdir -p "${DEX_OUT}"
+            if "${D8_BIN}" --min-api 21 --output "${DEX_OUT}" \
+                    --lib "${LIB_DIR}/cldcapi11.jar" --lib "${LIB_DIR}/midpapi20.jar" \
+                    "${OUT_JAR}" >"${DEX_LOG}" 2>&1; then
+                bclog "d8 check OK — JAR dex được"
+                break
+            fi
+            bad="$(grep -m1 -oE '^Error in [^:]+:[^ ]+\.class' "${DEX_LOG}" | sed -E 's/^Error in [^:]+://')"
+            if [[ -z "${bad}" ]] || printf '%s\n' ${NEW_FIX[@]+"${NEW_FIX[@]}"} | grep -qx "${bad}"; then
+                grep -v '^[[:space:]]*at ' "${DEX_LOG}" | grep -iE 'error|exception' | head -5 >&2
+                die "d8 check thất bại (log: ${DEX_LOG})"
+            fi
+            warn "d8 lỗi ở ${bad} → tự sửa (nên thêm vào dexfix.list)"
+            NEW_FIX+=("${bad}")
+            _dexfix "${bad}"
+        done
+        [[ ${#NEW_FIX[@]} -gt 0 ]] && warn "Thêm vào build/dexfix.list: ${NEW_FIX[*]}"
+      done
+    fi
+fi
+
 # ---------- Step 6: Verify ----------
 bclog "Bước 6/6 — Verify"
 bclog "Output path : ${OUT_JAR}"
