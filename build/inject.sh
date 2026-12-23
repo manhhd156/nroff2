@@ -671,6 +671,26 @@ if [[ "${NO_DEXFIX:-0}" != "Y" ]]; then
 fi
 
 # ---------- Step 6: Verify ----------
+# ---------- Step 5c: Nén PNG lossy (pngquant + oxipng) ----------
+# Mặc định bật. COMPRESS=none để tắt; PNG_QUALITY=80-98 chỉnh chất lượng pngquant.
+# Thư mục/ảnh không muốn nén lossy: thêm prefix vào build/png_exclude.list.
+# Kết quả cache theo hash nội dung ở build/.png_cache → lần build sau nhanh.
+if [[ "${COMPRESS:-lossy}" == "lossy" ]]; then
+    bclog "Bước 5c — Nén PNG lossy (quality ${PNG_QUALITY:-80-98})"
+    PNG_EXCL=()
+    if [[ -f "${SCRIPT_DIR}/png_exclude.list" ]]; then
+        while IFS= read -r line || [[ -n "$line" ]]; do
+            line="${line%%#*}"; line="$(echo "$line" | tr -d '[:space:]')"
+            [[ -n "$line" ]] && PNG_EXCL+=(--exclude "$line")
+        done < "${SCRIPT_DIR}/png_exclude.list"
+    fi
+    python3 -I "${SCRIPT_DIR}/compress_png.py" "${OUT_JAR}" "${SCRIPT_DIR}/.png_cache" \
+        --quality "${PNG_QUALITY:-80-98}" ${PNG_EXCL[@]+"${PNG_EXCL[@]}"} \
+        || die "Nén PNG thất bại"
+else
+    bclog "COMPRESS=${COMPRESS} → bỏ qua nén PNG"
+fi
+
 bclog "Bước 6/6 — Verify"
 bclog "Output path : ${OUT_JAR}"
 bclog "Output size : $(du -h "${OUT_JAR}" | cut -f1)"

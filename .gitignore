@@ -9,3 +9,4 @@ build/src_fixed/
 build/__pycache__/
 build/FrameClass.class
 build/*.class
+build/.png_cache/

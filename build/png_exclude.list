@@ -1,0 +1,6 @@
+# Prefix đường dẫn trong JAR KHÔNG nén lossy (vẫn giữ PNG gốc).
+# Vd: x1/gokuui_z/   hoặc   icon.png
+# Icon 16x16 bị lệch màu rõ khi giảm màu (sai số >30/255)
+x1/mainImage/18+.png
+x1/mainImage/12+.png
+x1/mainImage/starE.png
