@@ -524,6 +524,30 @@ else
     bclog "Không có stub — bỏ qua"
 fi
 
+# ---------- Step 3d: Bytecode hook cho class gốc ----------
+# Patch cần sửa class gốc (a/*.class) thì kèm build/hooks/<Patch>Hook.java (dùng ASM).
+# Hook chạy trên orig_classes/ trước khi compile patch, in ra class đã sửa; các class
+# đó được inject vào JAR ở bước 5. Patch không nằm trong TARGETS → không hook.
+HOOK_BIN="${WORK_BASE}/hook_bin"
+HOOKED=()
+rm -rf "${HOOK_BIN}" && mkdir -p "${HOOK_BIN}"
+for t in "${TARGETS[@]}"; do
+    hook_src="${SCRIPT_DIR}/hooks/${t}Hook.java"
+    [[ -f "${hook_src}" ]] || continue
+    HOOK_CP=""
+    for art in asm asm-tree; do
+        p="$(find /opt/homebrew /usr/local -name "${art}-9*.jar" 2>/dev/null | head -1 || true)"
+        [[ -n "${p}" ]] || die "Không tìm thấy ${art} jar (cần cho ${t}Hook)"
+        HOOK_CP="${HOOK_CP}:${p}"
+    done
+    javac -nowarn -d "${HOOK_BIN}" -cp "${HOOK_CP#:}" "${hook_src}" || die "Compile ${t}Hook thất bại"
+    hook_out="$(java -cp "${HOOK_BIN}${HOOK_CP}" "${t}Hook" "${ORIG_DIR}")" || die "${t}Hook thất bại"
+    while IFS= read -r c; do
+        [[ -n "${c}" ]] && HOOKED+=("${c}")
+    done <<< "${hook_out}"
+    bclog "Hook ${t}: ${hook_out//$'\n'/ }"
+done
+
 # ---------- Step 4: Compile tất cả patch trong 1 lần ----------
 bclog "Bước 4/6 — Compile ${#TARGETS[@]} patch file(s)"
 # Reset chỉ thư mục patch/ trong classes/ (giữ nguyên stub ở a/, a/a/, v.v.)
@@ -575,6 +599,9 @@ done < <(find "${CLASSES_DIR}" -type f -name '*.class' \
     cd "${CLASSES_DIR}"
     jar uf "${OUT_JAR}" "${INJECT_ARGS[@]}"
 ) || die "jar uf thất bại"
+if [[ ${#HOOKED[@]} -gt 0 ]]; then
+    ( cd "${ORIG_DIR}" && jar uf "${OUT_JAR}" "${HOOKED[@]}" ) || die "jar uf (hook) thất bại"
+fi
 
 # ---------- Step 5b: Dex-compat (J2ME Loader "Dexing error") ----------
 # Một số class trong JAR gốc làm D8 crash / dx báo stack overflow. FrameClass

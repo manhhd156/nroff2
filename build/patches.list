@@ -15,3 +15,7 @@ GiftCodeRouter
 # Nhóm 3 - Rơi vật phẩm
 # PlantDrop # Kilis
 PlantDrop
+
+# Nhóm 4 - Giao diện
+# Hành trang + rương đồ dạng lưới 5 cột, cuộn, không phân trang (kèm build/hooks/BagGridHook.java)
+BagGrid
