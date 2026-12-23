@@ -17,5 +17,5 @@ GiftCodeRouter
 PlantDrop
 
 # Nhóm 4 - Giao diện
-# Hành trang + rương đồ dạng lưới 5 cột, cuộn, không phân trang (kèm build/hooks/BagGridHook.java)
+# Hành trang + rương đồ dạng lưới 5 cột, cuộn, không phân trang; đồ đang mặc vẫn theo dòng (kèm build/hooks/BagGridHook.java)
 BagGrid

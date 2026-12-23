@@ -66,6 +66,7 @@ public class BagGridHook implements Opcodes {
         getter("bgSide", "()La/aa;", true, get(GETSTATIC, "a/ai", "b", "La/aa;"));
         getter("bgKeys", "()[Z", true, get(GETSTATIC, "a/ai", "d", "[Z"));
         getter("bgSparkColors", "()[[I", true, get(GETSTATIC, AA, "k", "[[I"));
+        getter("bgDescFont", "()La/bP;", true, get(GETSTATIC, "a/bP", "q", "La/bP;"));
         getter("bgBody", "()" + ITEMS, true, me(), get(GETFIELD, "a/c", "c", ITEMS));
         getter("bgBag", "()" + ITEMS, true, me(), get(GETFIELD, "a/c", "a", ITEMS));
         getter("bgBox", "()" + ITEMS, true, me(), get(GETFIELD, "a/c", "b", ITEMS));

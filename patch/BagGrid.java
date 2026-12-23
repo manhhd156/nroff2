@@ -11,6 +11,7 @@ import a.q_0;
 
 /**
  * Hành trang + rương đồ dạng lưới 5 cột, cuộn dọc, không phân trang.
+ * Riêng các ô đồ đang mặc ở đầu hành trang vẫn là danh sách dọc (icon + tên + mô tả).
  *
  * Panel gốc (a.aa) đánh số món đang chọn bằng `im` (0 = thanh trang, 1..n = món) và `io` = trang.
  * Ở đây `io` luôn = 0 nên `im - 1` chính là vị trí món trong danh sách; nhờ vậy các hàm
@@ -22,6 +23,7 @@ import a.q_0;
 public final class BagGrid {
     private static final int COLS = 5;
     private static final int CELL_H = 32;
+    private static final int ROW_H = 24;
 
     private static final int SELECTED = 0xF9FF4A;
     private static final int[] SPARK = new int[]{2, 1, 1};
@@ -62,6 +64,21 @@ public final class BagGrid {
         return isBox(p) ? aa_0.bgBox().length : aa_0.bgBody().length + aa_0.bgBag().length;
     }
 
+    /** Số món đầu danh sách hiển thị theo dòng: đồ đang mặc; rương thì không có. */
+    private static int rows(aa_0 p) {
+        return isBox(p) ? 0 : aa_0.bgBody().length;
+    }
+
+    /** Mép trên của món thứ i (từ 0), tính từ đầu nội dung cuộn. */
+    private static int topOf(aa_0 p, int i) {
+        int rows = rows(p);
+        return i < rows ? i * ROW_H : rows * ROW_H + (i - rows) / COLS * CELL_H;
+    }
+
+    private static int heightOf(aa_0 p, int i) {
+        return i < rows(p) ? ROW_H : CELL_H;
+    }
+
     /** Cập nhật số món và giới hạn cuộn. */
     private static void layout(aa_0 p) {
         int n = total(p);
@@ -70,7 +87,7 @@ public final class BagGrid {
         if (p.im > n) {
             p.im = -1;
         }
-        p.hN = (n + COLS - 1) / COLS * CELL_H - p.ij;
+        p.hN = (n == 0 ? 0 : topOf(p, n - 1) + heightOf(p, n - 1)) - p.ij;
         if (p.hN < 0) {
             p.hN = 0;
         }
@@ -106,7 +123,7 @@ public final class BagGrid {
     /** Mép dưới của món đang chọn, thay cho `(im + 1) * hG` khi đặt menu. */
     public static int bottomOf(aa_0 p) {
         if (isGrid(p) && p.im > 0) {
-            return ((p.im - 1) / COLS + 1) * CELL_H;
+            return topOf(p, p.im - 1) + heightOf(p, p.im - 1);
         }
         return (p.im + 1) * p.hG;
     }
@@ -120,13 +137,14 @@ public final class BagGrid {
         if (!isGrid(p) || !keys[4] && !keys[6]) {
             return 0;
         }
-        if (p.im <= 0) {
+        int rows = rows(p);
+        if (p.im <= rows) {
             p.im = -1;
             return 0;
         }
         aa_0 main = aa_0.bgMain();
         aa_0 side = aa_0.bgSide();
-        int col = (p.im - 1) % COLS;
+        int col = (p.im - 1 - rows) % COLS;
         if (keys[6]) {
             if (p == main && side != null && (col == COLS - 1 || p.im == total(p))) {
                 ai_0.ct = true;
@@ -162,16 +180,10 @@ public final class BagGrid {
         int n = total(p);
         boolean[] keys = aa_0.bgKeys();
         if (keys[2]) {
-            p.im = p.im <= 0 ? n : (p.im <= COLS ? 0 : p.im - COLS);
+            p.im = p.im <= 0 ? n : above(p.im, rows(p));
             reveal(p);
         } else if (keys[8]) {
-            if (p.im <= 0) {
-                p.im = n > 0 ? 1 : 0;
-            } else if (p.im + COLS <= n) {
-                p.im += COLS;
-            } else {
-                p.im = (p.im - 1) / COLS < (n - 1) / COLS ? n : 0;
-            }
+            p.im = p.im <= 0 ? (n > 0 ? 1 : 0) : below(p.im, rows(p), n);
             reveal(p);
         }
         if (ai_0.cm) {
@@ -181,6 +193,25 @@ public final class BagGrid {
             release(p);
         }
         return true;
+    }
+
+    /** Món ngay trên món im (1..n), 0 nếu đang ở trên cùng. */
+    private static int above(int im, int rows) {
+        if (im <= rows) {
+            return im - 1;
+        }
+        return im - rows <= COLS ? rows : im - COLS;
+    }
+
+    /** Món ngay dưới món im (1..n), 0 nếu đang ở hàng cuối. */
+    private static int below(int im, int rows, int n) {
+        if (im <= rows) {
+            return im < n ? im + 1 : 0;
+        }
+        if (im + COLS <= n) {
+            return im + COLS;
+        }
+        return (im - 1 - rows) / COLS < (n - 1 - rows) / COLS ? n : 0;
     }
 
     private static void press(aa_0 p) {
@@ -247,17 +278,23 @@ public final class BagGrid {
         int x = ai_0.jQ - p.ig;
         int y = ai_0.jR - p.ih + p.hK;
         int w = p.ii / COLS;
-        if (x < 0 || y < 0 || x >= w * COLS) {
+        int rows = rows(p);
+        if (x < 0 || y < 0) {
             return -1;
         }
-        int i = y / CELL_H * COLS + x / w + 1;
+        if (y < rows * ROW_H) {
+            return y / ROW_H + 1;
+        }
+        if (x >= w * COLS) {
+            return -1;
+        }
+        int i = rows + (y - rows * ROW_H) / CELL_H * COLS + x / w + 1;
         return i <= total(p) ? i : -1;
     }
 
     /** Cuộn để thấy món đang chọn (điều khiển bằng phím). */
     private static void reveal(aa_0 p) {
-        int row = p.im > 0 ? (p.im - 1) / COLS : 0;
-        p.hJ = row * CELL_H - (p.ij - CELL_H) / 2;
+        p.hJ = p.im > 0 ? topOf(p, p.im - 1) - (p.ij - heightOf(p, p.im - 1)) / 2 : 0;
         layout(p);
         p.hK = p.hJ;
         p.is = 0;
@@ -272,19 +309,25 @@ public final class BagGrid {
         ab[] first = box ? aa_0.bgBox() : aa_0.bgBody();
         ab[] rest = box ? null : aa_0.bgBag();
         int n = p.ic - 1;
+        int rows = rows(p);
         int w = p.ii / COLS;
         g.f(p.ig, p.ih, p.ii, p.ij);
         g.e(0, -p.hK);
         for (int i = 0; i < n; ++i) {
-            int x = p.ig + i % COLS * w;
-            int y = p.ih + i / COLS * CELL_H;
+            boolean row = i < rows;
+            int x = row ? p.ig : p.ig + (i - rows) % COLS * w;
+            int y = p.ih + topOf(p, i);
             if (y - p.hK > p.ih + p.ij || y - p.hK + CELL_H < p.ih) {
                 continue;
             }
             boolean inFirst = i < first.length;
             try {
-                cell(p, g, inFirst ? first[i] : rest[i - first.length], x, y, w - 1, CELL_H - 1,
-                        inFirst, i + 1 == p.im);
+                ab item = inFirst ? first[i] : rest[i - first.length];
+                if (row) {
+                    row(p, g, item, x, y, i + 1 == p.im);
+                } else {
+                    cell(p, g, item, x, y, w - 1, CELL_H - 1, inFirst, i + 1 == p.im);
+                }
             } catch (Exception e) {
                 // dữ liệu món chưa tải xong: bỏ qua ô này, giống hàm vẽ gốc
             }
@@ -292,10 +335,68 @@ public final class BagGrid {
         p.H(g);
     }
 
+    /** Dòng đồ đang mặc, vẽ như a.aa.Z(Q) gốc. */
+    private static void row(aa_0 p, q_0 g, ab item, int x, int y, boolean selected) {
+        g.p(selected ? 16383818 : 15196114);
+        g.e(x + 36, y, p.ii - 36, ROW_H - 1);
+        icon(p, g, item, x, y, 34, ROW_H - 1, true, selected);
+        if (item == null) {
+            return;
+        }
+        String name = item.a.hE;
+        String desc = "";
+        bP font = bP.m;
+        H[] opts = item.b;
+        if (opts != null) {
+            for (int i = 0; i < opts.length; ++i) {
+                int id = opts[i].a.ui;
+                if (id == 72) {
+                    name = item.a.hE + " [+" + opts[i].fq + "]";
+                } else if (id == 41) {
+                    switch (opts[i].fq) {
+                        case 1:
+                            font = bP.f;
+                            break;
+                        case 2:
+                            font = bP.b;
+                            break;
+                        case 3:
+                            font = bP.d;
+                            break;
+                        case 4:
+                            font = bP.a;
+                            break;
+                    }
+                }
+                if (i < 2 && id != 102 && id != 107) {
+                    desc = desc + (i == 0 ? "" : ",") + opts[i].b();
+                }
+            }
+        }
+        font.a(g, name, x + 41, y + 1, 0);
+        (item.jw < 0 && item.a.aK != 5 ? bP.p : aa_0.bgDescFont()).a(g, desc, x + 41, y + 11, 0);
+    }
+
     private static void cell(aa_0 p, q_0 g, ab item, int x, int y, int w, int h,
-            boolean inFirst, boolean selected) {
+            boolean dark, boolean selected) {
+        int plus = icon(p, g, item, x, y, w, h, dark, selected);
+        if (plus > 0) {
+            bP.n.a(g, "+" + plus, x + 2, y + 1, 0, bP.o);
+        }
+        if (selected) {
+            g.p(SELECTED);
+            g.e(x, y, w, 2);
+            g.e(x, y + h - 2, w, 2);
+            g.e(x, y, 2, h);
+            g.e(x + w - 2, y, 2, h);
+        }
+    }
+
+    /** Ô icon: nền theo cấp, icon, hiệu ứng, số lượng. Trả về cấp nâng [+n] (0 = không có). */
+    private static int icon(aa_0 p, q_0 g, ab item, int x, int y, int w, int h,
+            boolean dark, boolean selected) {
         H[] opts = item == null ? null : item.b;
-        int color = selected ? 9541120 : (inFirst ? 9993045 : 11837316);
+        int color = selected ? 9541120 : (dark ? 9993045 : 11837316);
         int plus = 0;
         if (opts != null) {
             for (int i = 0; i < opts.length; ++i) {
@@ -313,32 +414,24 @@ public final class BagGrid {
         }
         g.p(color);
         g.e(x, y, w, h);
-        if (item != null) {
-            aq_0.b(g, item.a.ak, x + w / 2, y + h / 2, 0, 3);
-            if (opts != null) {
-                for (int i = 0; i < opts.length; ++i) {
-                    p.c(g, opts[i].a.ui, x, y, h);
-                }
-                for (int i = 0; i < opts.length; ++i) {
-                    if (opts[i].a.ui == 102) {
-                        sparks(g, opts[i].fq, x, y, w, h);
-                    }
-                }
+        if (item == null) {
+            return 0;
+        }
+        aq_0.b(g, item.a.ak, x + w / 2, y + h / 2, 0, 3);
+        if (opts != null) {
+            for (int i = 0; i < opts.length; ++i) {
+                p.c(g, opts[i].a.ui, x, y, h);
             }
-            if (plus > 0) {
-                bP.n.a(g, "+" + plus, x + 2, y + 1, 0, bP.o);
-            }
-            if (item.jk > 1) {
-                bP.n.a(g, "" + item.jk, x + w - 1, y + h - bP.n.z(), 1, bP.o);
+            for (int i = 0; i < opts.length; ++i) {
+                if (opts[i].a.ui == 102) {
+                    sparks(g, opts[i].fq, x, y, w, h);
+                }
             }
         }
-        if (selected) {
-            g.p(SELECTED);
-            g.e(x, y, w, 2);
-            g.e(x, y + h - 2, w, 2);
-            g.e(x, y, 2, h);
-            g.e(x + w - 2, y, 2, h);
+        if (item.jk > 1) {
+            bP.n.a(g, "" + item.jk, x + w - 1, y + h - bP.n.z(), 1, bP.o);
         }
+        return plus;
     }
 
     /** Bậc màu theo cấp nâng [+n], giống a.aa.a(int). */
