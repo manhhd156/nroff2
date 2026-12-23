@@ -19,3 +19,7 @@ PlantDrop
 # Nhóm 4 - Giao diện
 # Hành trang + rương đồ dạng lưới 5 cột, cuộn, không phân trang; đồ đang mặc vẫn theo dòng (kèm build/hooks/BagGridHook.java)
 BagGrid
+
+# Nhóm 5 - Nâng cấp
+# Popup nâng cấp có x1 / x10 / x100, dừng khi thành công, không animation (kèm build/hooks/UpgradeMutipleTimesHook.java)
+UpgradeMutipleTimes
