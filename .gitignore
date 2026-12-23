@@ -6,3 +6,4 @@ build/StripClass.class
 build/.auto_deps_*
 .DS_Store
 build/src_fixed/
+build/__pycache__/

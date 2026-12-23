@@ -1,0 +1,17 @@
+# Danh sách patch đã mod cho build mặc định.
+# Format: mỗi dòng 1 tên file (không .java), dòng `#` = comment.
+#
+# Để build: ./inject.sh                     (không cần truyền args)
+# Để build subset khác: ./inject.sh "A,B,C" (CLI override file này)
+
+# Nhóm 1 — God Wheel Vip (hết hạn tắt, drop VIP items)
+GodWheelFix
+WheelVipPatch
+
+# Nhóm 2 — Gift code custom
+GiftCodeCustom
+GiftCodeRouter
+
+# Nhóm 3 - Rơi vật phẩm
+# PlantDrop # Kilis
+PlantDrop
