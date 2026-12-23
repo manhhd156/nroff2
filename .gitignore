@@ -8,3 +8,4 @@ build/.auto_deps_*
 build/src_fixed/
 build/__pycache__/
 build/FrameClass.class
+build/*.class
