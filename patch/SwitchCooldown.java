@@ -13,7 +13,7 @@ import patch.ServerGameClock;
 import patch.Store;
 
 public final class SwitchCooldown {
-    private static final long ZONE_COOLDOWN_MS = 10000L;
+    private static final long ZONE_COOLDOWN_MS = 1000L;
     private static final long FLAG_COOLDOWN_MS = 60000L;
     private static final int MAGIC = 1396917297;
     private static final String KEY = "switch_cd_v1";
@@ -107,8 +107,8 @@ public final class SwitchCooldown {
             // empty catch block
         }
         long l2 = ServerGameClock.nowMillis();
-        if (!SwitchCooldown.ready(lastZoneChange, 10000L, l2)) {
-            int n3 = SwitchCooldown.secondsLeft(lastZoneChange, 10000L, l2);
+        if (!SwitchCooldown.ready(lastZoneChange, ZONE_COOLDOWN_MS, l2)) {
+            int n3 = SwitchCooldown.secondsLeft(lastZoneChange, ZONE_COOLDOWN_MS, l2);
             SwitchCooldown.nativeBird("C\u00f2n " + n3 + " gi\u00e2y n\u1eefa m\u1edbi c\u00f3 th\u1ec3 \u0111\u1ed5i khu");
             return false;
         }

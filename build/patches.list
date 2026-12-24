@@ -33,3 +33,7 @@ PurchaseItemMultipleTimes
 # Nhóm 7 - Rồng thần
 # Điều ước 1 sao: +200 Tr sức mạnh / tiềm năng không bị giới hạn sức mạnh chặn, thêm "Đổi chiêu 4 đệ tử" (kèm build/hooks/ShenronWishHook.java)
 ShenronWish
+
+# Nhóm 8 - Khu vực
+# Thời gian chờ giữa 2 lần đổi khu: 10 giây -> 1 giây
+SwitchCooldown
