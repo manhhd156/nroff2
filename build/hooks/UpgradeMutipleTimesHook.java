@@ -31,6 +31,9 @@ public class UpgradeMutipleTimesHook implements Opcodes {
         }
         if (n != 3) throw new IllegalStateException("confirm popup: " + n + " match(es), expected 3");
 
+        // --- chức năng dùng popup gốc (ép sao, nhập đá, nhập ngọc rồng...): bỏ animation
+        skipAnimation(j);
+
         // --- đang đập hàng loạt: không mở lại cửa sổ
         guard(j, "ap", "(I)V", false);
         guard(j, "refreshPorataCraftUI", "()V", false);
@@ -56,6 +59,37 @@ public class UpgradeMutipleTimesHook implements Opcodes {
         hook("a/a/x", "b", "(" + H + "Z)V", false);
         hook("a/a/r", "fL", "()V", false);
         hook("patch/HatMitCraftOpenFix", "open", "(I)V", false);
+    }
+
+    /**
+     * j.fy() gốc: đập xong → o(kết quả) phát animation → bl = giờ hiện tại, gw = true (đang bận)
+     * → vòng lặp game gọi j.d() chờ animation xong mới lưu và báo kết quả.
+     * Sửa thành: không gọi o(), bl = 0 để d() khỏi chờ, và gọi d() ngay cuối fy().
+     */
+    static void skipAnimation(ClassNode j) {
+        MethodNode m = method(j, "fy", "()V");
+        MethodInsnNode effect = null, clock = null;
+        AbstractInsnNode last = null;
+        int effects = 0, clocks = 0;
+        for (AbstractInsnNode i : m.instructions.toArray()) {
+            if (i.getOpcode() == RETURN) last = i;
+            if (!(i instanceof MethodInsnNode)) continue;
+            MethodInsnNode c = (MethodInsnNode) i;
+            if (c.owner.equals(J) && c.name.equals("o") && c.desc.equals("(Z)V")) {
+                effect = c;
+                effects++;
+            } else if (c.owner.equals("patch/ServerGameClock") && c.name.equals("nowMillis")) {
+                clock = c;
+                clocks++;
+            }
+        }
+        if (effects != 1 || clocks != 1) {
+            throw new IllegalStateException("animation: " + effects + " effect(s), " + clocks + " clock(s), expected 1 and 1");
+        }
+        method(j, "d", "()V");
+        m.instructions.set(effect, new InsnNode(POP));
+        m.instructions.set(clock, new InsnNode(LCONST_0));
+        m.instructions.insertBefore(last, new MethodInsnNode(INVOKESTATIC, J, "d", "()V", false));
     }
 
     static void hook(String cls, String name, String desc, boolean notice) throws Exception {

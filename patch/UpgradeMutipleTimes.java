@@ -26,7 +26,8 @@ import a.q_0;
  * đầu tiên hoặc khi không còn đủ điều kiện, vì vậy tổng phí = tổng phí các lần đã đập.
  * Không chạy animation.
  *
- * Chức năng 100% thành công (ép sao, nhập đá, nhập ngọc...) vẫn dùng popup gốc.
+ * Chức năng 100% thành công (ép sao, nhập đá, nhập ngọc...) vẫn dùng popup gốc, nhưng hook
+ * cũng bỏ animation: xác nhận xong là có kết quả ngay.
  *
  * Được gọi từ class gốc qua bytecode hook, xem build/hooks/UpgradeMutipleTimesHook.java
  * (các hàm j_0.umXxx() cũng do hook đó thêm vào).

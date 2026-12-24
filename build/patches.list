@@ -21,7 +21,7 @@ PlantDrop
 BagGrid
 
 # Nhóm 5 - Nâng cấp
-# Popup nâng cấp có x1 / x10 / x100, dừng khi thành công, không animation (kèm build/hooks/UpgradeMutipleTimesHook.java)
+# Popup nâng cấp có x1 / x10 / x100, dừng khi thành công; mọi chức năng nâng cấp đều không animation (kèm build/hooks/UpgradeMutipleTimesHook.java)
 UpgradeMutipleTimes
 
 # Nhóm 6 - Cửa hàng
