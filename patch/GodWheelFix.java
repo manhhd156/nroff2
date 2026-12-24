@@ -23,17 +23,21 @@ import patch.ServerGameClock;
 import patch.WheelVipPatch;
 
 public final class GodWheelFix {
-    private static final int MAX = 128;
+    /**
+     * Số ô tối đa của Rương phụ (gốc 128). Mỗi ô chiếm 32 byte trong mã save, mà cả mã save chỉ
+     * được 30000 byte (a.a.N) — vượt quá là "Lưu & thoát" báo lỗi, nên đừng nâng thêm nhiều.
+     */
+    public static final int MAX = 500;
     private static final int OPT_HP = 77;
     private static final int OPT_KI = 103;
     private static final int OPT_DMG = 50;
     private static final int OPT_EXPIRE = 185;
-    private static final int[] metaId = new int[128];
-    private static final int[] metaQty = new int[128];
-    private static final int[] metaHp = new int[128];
-    private static final int[] metaKi = new int[128];
-    private static final int[] metaDmg = new int[128];
-    private static final int[] metaLife = new int[128];
+    private static final int[] metaId = new int[MAX];
+    private static final int[] metaQty = new int[MAX];
+    private static final int[] metaHp = new int[MAX];
+    private static final int[] metaKi = new int[MAX];
+    private static final int[] metaDmg = new int[MAX];
+    private static final int[] metaLife = new int[MAX];
     private static int metaN;
     private static boolean loaded;
     private static String metaKey;
@@ -374,8 +378,8 @@ public final class GodWheelFix {
                 return;
             }
             int n3 = dataInputStream.readUnsignedShort();
-            if (n3 > 128) {
-                n3 = 128;
+            if (n3 > MAX) {
+                n3 = MAX;
             }
             for (int i2 = 0; i2 < n3; ++i2) {
                 GodWheelFix.metaId[i2] = dataInputStream.readInt();
@@ -432,8 +436,8 @@ public final class GodWheelFix {
         if ((n2 = GodWheel.chestN) < 0) {
             n2 = 0;
         }
-        if (n2 > 128) {
-            n2 = 128;
+        if (n2 > MAX) {
+            n2 = MAX;
         }
         boolean bl2 = metaN != n2;
         for (int i2 = 0; i2 < n2; ++i2) {
@@ -452,7 +456,7 @@ public final class GodWheelFix {
             return;
         }
         GodWheelFix.syncMeta();
-        if (GodWheel.chestN < 128) {
+        if (GodWheel.chestN < GodWheel.chestId.length) {
             int n4 = GodWheel.chestN;
             GodWheel.chestId[n4] = n2;
             GodWheel.chestQty[n4] = n3;
@@ -470,6 +474,60 @@ public final class GodWheelFix {
             GodWheelFix.saveMeta();
             return;
         }
+    }
+
+    private static int stackOf(int id) {
+        for (int i = 0; i < GodWheel.chestN; ++i) {
+            if (GodWheel.chestId[i] == id) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Số ô trống mà addChestAll cần. Mỗi phần tử là {id, số lượng}. */
+    public static int slotsFor(int[][] rewards) {
+        int slots = 0;
+        for (int i = 0; i < rewards.length; ++i) {
+            int id = rewards[i][0];
+            boolean stacked = false;
+            if (!WheelVipPatch.isWheelItem(id)) {
+                stacked = stackOf(id) >= 0;
+                for (int j = 0; j < i && !stacked; ++j) {
+                    stacked = rewards[j][0] == id;
+                }
+            }
+            if (!stacked) {
+                ++slots;
+            }
+        }
+        return slots;
+    }
+
+    /**
+     * Thêm nhiều món rồi lưu 1 lần. Món có chỉ số ngẫu nhiên chiếm ô riêng, món khác cộng dồn.
+     * Nơi gọi phải kiểm tra đủ chỗ bằng slotsFor trước.
+     */
+    public static void addChestAll(int[][] rewards) {
+        GodWheelFix.syncMeta();
+        for (int i = 0; i < rewards.length; ++i) {
+            int id = rewards[i][0];
+            int quantity = rewards[i][1];
+            int slot = WheelVipPatch.isWheelItem(id) ? -1 : stackOf(id);
+            if (slot < 0) {
+                slot = GodWheel.chestN++;
+                GodWheel.chestId[slot] = id;
+                GodWheel.chestQty[slot] = quantity;
+                GodWheelFix.gen(slot, id, quantity);
+                metaN = GodWheel.chestN;
+            } else {
+                long total = (long)GodWheel.chestQty[slot] + (long)quantity;
+                GodWheel.chestQty[slot] = total > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int)total;
+                GodWheelFix.metaQty[slot] = GodWheel.chestQty[slot];
+            }
+        }
+        GodWheelFix.saveMeta();
+        GodWheel.saveChest();
     }
 
     private static a.H[] optionsFor(int n2) {
@@ -529,7 +587,7 @@ public final class GodWheelFix {
         catch (Throwable throwable) {
             // empty catch block
         }
-        if (previewN < 128) {
+        if (previewN < MAX) {
             GodWheelFix.previewItems[GodWheelFix.previewN] = ab2;
             GodWheelFix.previewIndex[GodWheelFix.previewN] = n3;
             ++previewN;
@@ -712,8 +770,8 @@ public final class GodWheelFix {
         expDmg = new int[256];
         expLife = new int[256];
         expAt = new long[256];
-        previewItems = new ab[128];
-        previewIndex = new int[128];
+        previewItems = new ab[MAX];
+        previewIndex = new int[MAX];
         selectedIndex = -1;
         WL_ALL = new int[]{1731, 1732, 1553, 1693, 1632, 1741, 1742, 1743, 1476, 1657, 1667, 1503, 1504, 1744, 1745, 1746, 1587, 1590, 1557, 1669, 1670, 1675, 1679, 1680, 1751, 1502, 1539, 1531, 1562, 1574, 1577, 1687, 1688, 1689, 1467, 1722, 1681, 1702, 1713, 1735, 1603, 1733, 1734, 1724, 1711, 1550, 1551, 1573, 1631, 1458, 1609, 1613, 1039, 1040, 1046, 1107, 1114, 1188, 1202, 1203, 1207, 1224, 1225, 1226, 1243, 1244, 1256, 1318, 1347, 1414, 1435, 1452, 1482, 1497, 1564, 1568, 1596, 1597, 1611, 1620, 1621, 1622, 1629, 1630, 1633, 1654, 1668, 1682, 1683, 1686, 1712, 1714, 1727, 1729, 1748, 78, 467, 468, 469, 470, 471, 740, 741, 745, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778, 779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793, 794, 800, 801, 802, 803, 804, 805, 814, 815, 816, 817, 822, 823, 852, 865, 954, 955, 966, 982, 983, 994, 995, 996, 997, 998, 999, 1000, 1001, 1007, 1013, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1030, 1031, 1047, 1100, 1108, 1109, 1110, 1111, 1112, 1113, 1128, 1129, 1130, 1137, 1138, 1139, 1140, 1142, 1149, 1158, 1159, 1160, 1161, 1162, 1163, 1164, 1185, 1186, 1197, 1206, 1213, 1223, 1230, 1231, 1254, 1301, 1303, 1344, 1358, 1359, 1360, 1361, 1386, 1456, 1478, 1479, 1515, 1519, 1520, 1572, 1617, 1618, 1619, 1623, 1624, 1626, 1694, 1699, 1706, 1721, 1772, 1773, 1806, 346, 347, 348, 349, 350, 351, 396, 532, 733, 734, 735, 743, 744, 746, 795, 849, 897, 920, 1092, 1131, 1144, 1172, 1252, 1253, 1272, 1273, 1345, 1346, 1363, 1443, 1455, 1465, 1466, 1468, 1477, 1487, 1513, 1534, 1541, 1554, 1555, 1563, 1578, 1625, 1676, 1677, 1678, 1704, 1749};
         WL_HP = new int[]{30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 15, 10, 5, 5, 5, 5, 8, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 10, 15, 15, 10, 10, 15, 15, 10, 15, 10, 15, 15, 10, 10, 10, 10, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 5, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 18, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 10, 15, 15, 10, 15, 15, 15, 15, 15, 15, 10};

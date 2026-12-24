@@ -7,6 +7,8 @@
 # Nhóm 1 — God Wheel Vip (hết hạn tắt, drop VIP items)
 GodWheelFix
 WheelVipPatch
+# Nút quay x100 (100 lần x 7 viên), không animation, đồ vào thẳng Rương phụ 500 ô; cần GodWheelFix (kèm build/hooks/GodWheelMultipleTimesHook.java)
+GodWheelMultipleTimes
 
 # Nhóm 2 — Gift code custom
 GiftCodeCustom
