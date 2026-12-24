@@ -29,3 +29,7 @@ UpgradeMutipleTimes
 # Nhóm 6 - Cửa hàng
 # Nút "Mua nhiều": popup nhập số lượng, giá = đơn giá x số lượng (kèm build/hooks/PurchaseItemMultipleTimesHook.java)
 PurchaseItemMultipleTimes
+
+# Nhóm 7 - Rồng thần
+# Điều ước 1 sao: +200 Tr sức mạnh / tiềm năng không bị giới hạn sức mạnh chặn, thêm "Đổi chiêu 4 đệ tử" (kèm build/hooks/ShenronWishHook.java)
+ShenronWish
