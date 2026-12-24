@@ -37,3 +37,7 @@ ShenronWish
 # Nhóm 8 - Khu vực
 # Thời gian chờ giữa 2 lần đổi khu: 10 giây -> 1 giây
 SwitchCooldown
+
+# Nhóm 9 - Nút tuỳ chỉnh trên màn hình
+# 3 nút tròn góc dưới phải: Capsule đặc biệt, Bông tai Porata (hợp thể / tách), Tự đánh Pro (kèm build/hooks/ScreenCustomButtonsHook.java)
+ScreenCustomButtons

@@ -350,7 +350,8 @@ if [[ "${NO_DEDUP:-0}" != "Y" ]]; then
             [[ -f "${SRC_FIXED}/patch/${_t}.java" ]] && _SCAN_FILES+=("${SRC_FIXED}/patch/${_t}.java")
         done
         if [[ ${#_SCAN_FILES[@]} -gt 0 ]]; then
-            WHITELIST=$(grep -hE '^import[[:space:]]' "${_SCAN_FILES[@]}" 2>/dev/null \
+            # `// inject-keep: a.x` = giữ class chữ thường cho hook mà không cần import
+            WHITELIST=$(grep -hE '^(import[[:space:]]|// inject-keep:)' "${_SCAN_FILES[@]}" 2>/dev/null \
                 | sed -E 's/^import[[:space:]]+//; s/;[[:space:]]*$//; s/.*\.//' \
                 | sort -u | tr '\n' '|')
         fi
