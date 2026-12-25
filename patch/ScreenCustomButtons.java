@@ -11,17 +11,19 @@ import a.aK;
 import a.ai_0;
 import a.am;
 import a.bK;
+import a.bP;
 import a.bW;
 import a.m;
 import a.q_0;
 import java.util.Vector;
-import javax.microedition.lcdui.Image;
 
 /**
- * 3 nút tròn xếp vòng cung quanh cụm nút góc dưới bên phải màn hình chơi:
+ * 5 nút tròn xếp vòng cung quanh cụm nút góc dưới bên phải màn hình chơi:
  *   1. Capsule đặc biệt: mở cửa sổ chọn nơi bay tới.
  *   2. Bông tai Porata: hợp thể / tách hợp thể với đệ tử.
  *   3. Tự đánh Pro: bật / tắt; tung mọi chiêu đấm + chưởng của hành tinh ngay khi hồi xong.
+ *   4. Bộ đồ: lưu / mặc nhanh cả bộ, xem patch/OutfitSets.java.
+ *   5. Tự ăn đậu: chọn mức HP / KI, xem patch/AutoBean.java. Đang bật thì nút sáng và ghi mức %.
  *
  * Tự đánh Pro: 1 chiêu chạy hoạt ảnh như bấm tay, các chiêu khác đã hồi thì tung chồng lên
  * (vẫn đi qua hàm ra chiêu gốc nên vẫn tính hồi chiêu, trừ KI, thể lực, tự hại của Kaioken).
@@ -33,21 +35,27 @@ public final class ScreenCustomButtons {
     private static final int CAPSULE = 0;
     private static final int EARRING = 1;
     private static final int AUTO = 2;
+    private static final int OUTFIT = 3;
+    private static final int BEAN = 4;
 
     /** Ô chạm 34x34 như các nút gốc, hình tròn 31x31 nằm giữa. */
     private static final int HIT = 34;
     private static final int CENTER = 3;
 
-    /** Tâm nút {x, y} tính từ góc dưới phải; cung tròn quanh nút đánh (25, 25), bán kính 90, cách nhau 23 độ. */
-    private static final int[][] WIDE_ARC = {{25, 115}, {60, 108}, {90, 87}};
+    /** Tâm nút {x, y} tính từ góc dưới phải; cung tròn quanh nút đánh (25, 25), bán kính 90, cách nhau 23 độ;
+     *  Bộ đồ và Tự ăn đậu nằm ngay trên Capsule và Bông tai. */
+    private static final int[][] WIDE_ARC = {{25, 115}, {60, 108}, {90, 87}, {25, 150}, {60, 143}};
     /** Không dùng phím ảo thì góc phải chỉ có nút đậu: cung bán kính 60, cách nhau 35 độ. */
-    private static final int[][] TIGHT_ARC = {{25, 85}, {59, 74}, {81, 45}};
+    private static final int[][] TIGHT_ARC = {{25, 85}, {59, 74}, {81, 45}, {25, 120}, {59, 109}};
     private static final int TIGHT_MIN_WIDTH = 280;
 
     private static final int CAPSULE_ID = 194;
     /** Bông tai xịn dùng trước. */
     private static final int[] EARRING_IDS = {1819, 921, 454};
     private static final int AUTO_ICON = 3778;
+    /** Vật phẩm mượn icon: áo giáp xanh, Đậu thần cấp 1. */
+    private static final int SHIRT_ID = 232;
+    private static final int BEAN_ID = 13;
 
     /** Chiêu theo hành tinh: Trái Đất, Namek, Saiyan. */
     private static final int[][] SKILLS = {
@@ -72,7 +80,18 @@ public final class ScreenCustomButtons {
     private ScreenCustomButtons() {
     }
 
+    /** Đang điều khiển được nhân vật và còn sống. */
+    public static boolean alive() {
+        int state = am.scState();
+        return am.scTask() != 0 && state != DEAD && state != DYING && am.scHp() > 0;
+    }
+
     // ---------- Gọi từ class gốc ----------
+
+    /** Mỗi khung hình, kể cả khi đang mở hành trang / menu. */
+    public static void update(am screen) {
+        AutoBean.tick(screen);
+    }
 
     /** Mỗi khung hình, trước khi game xử lý chạm. */
     public static void tick(am screen) {
@@ -88,9 +107,10 @@ public final class ScreenCustomButtons {
         for (int i = 0; i < arc.length; i++) {
             int x = ai_0.jZ - arc[i][0];
             int y = ai_0.ka - arc[i][1];
-            Image back = i == pressed || i == AUTO && auto ? am.scNutF() : am.scNut();
-            g.a(back, x, y, CENTER);
+            boolean on = i == AUTO && auto || i == BEAN && AutoBean.percent() > 0;
+            g.a(i == pressed || on ? am.scNutF() : am.scNut(), x, y, CENTER);
             am.scIcon(g, icon(i), x, y, 0, CENTER);
+            if (i == BEAN && on) bP.n.a(g, AutoBean.percent() + "%", x, y + 4, 2, bP.o);
         }
     }
 
@@ -133,6 +153,10 @@ public final class ScreenCustomButtons {
             int id = earring();
             if (id > 0) use(id);
             else am.scToast("Không có Bông tai Porata trong hành trang");
+        } else if (button == OUTFIT) {
+            OutfitSets.openMenu();
+        } else if (button == BEAN) {
+            AutoBean.openMenu();
         } else if (auto) {
             stop(screen, "Đã tắt tự đánh Pro");
         } else {
@@ -142,7 +166,7 @@ public final class ScreenCustomButtons {
 
     private static int icon(int button) {
         if (button == AUTO) return AUTO_ICON;
-        int id = CAPSULE_ID;
+        int id = button == OUTFIT ? SHIRT_ID : button == BEAN ? BEAN_ID : CAPSULE_ID;
         if (button == EARRING) {
             id = earring();
             if (id == 0) id = EARRING_IDS[EARRING_IDS.length - 1];

@@ -39,5 +39,13 @@ ShenronWish
 SwitchCooldown
 
 # Nhóm 9 - Nút tuỳ chỉnh trên màn hình
-# 3 nút tròn góc dưới phải: Capsule đặc biệt, Bông tai Porata (hợp thể / tách), Tự đánh Pro (kèm build/hooks/ScreenCustomButtonsHook.java)
+# 5 nút tròn góc dưới phải: Capsule đặc biệt, Bông tai Porata (hợp thể / tách), Tự đánh Pro, Bộ đồ, Tự ăn đậu (kèm build/hooks/ScreenCustomButtonsHook.java)
 ScreenCustomButtons
+# Tự ăn đậu khi HP / KI dưới mức đã chọn; cần ScreenCustomButtons
+AutoBean
+# Lưu 3 bộ đồ đang mặc, đổi cả bộ bằng menu; cần ScreenCustomButtons
+OutfitSets
+
+# Nhóm 10 - Boss thế giới
+# Bấm boss đang sống trong "Thông báo boss thế giới" để bay thẳng tới map + khu của boss; cần ScreenCustomButtons (kèm build/hooks/BossTeleportHook.java)
+BossTeleport

@@ -3,8 +3,8 @@ import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
 
 /**
- * ScreenCustomButtonsHook — gắn patch/ScreenCustomButtons.java vào màn hình chơi a/am.class
- * và nhân vật a/c.class.
+ * ScreenCustomButtonsHook — gắn patch/ScreenCustomButtons.java (kèm AutoBean, OutfitSets) vào
+ * màn hình chơi a/am.class, nhân vật a/c.class và hàm mặc đồ a/a/x.class.
  *
  * inject.sh tự chạy file này khi ScreenCustomButtons nằm trong danh sách patch.
  * Usage: java -cp asm.jar:asm-tree.jar:<dir> ScreenCustomButtonsHook <classes-root>
@@ -19,6 +19,7 @@ public class ScreenCustomButtonsHook implements Opcodes {
         root = Paths.get(args[0]);
         hookScreen();
         hookPlayer();
+        openEquip();
     }
 
     static void hookScreen() throws Exception {
@@ -52,6 +53,12 @@ public class ScreenCustomButtonsHook implements Opcodes {
         }
         if (n == 0) throw new IllegalStateException("aw(): no RETURN");
 
+        // --- d(): chạy mỗi khung hình, kể cả khi đang mở hành trang / menu
+        l = new InsnList();
+        l.add(new VarInsnNode(ALOAD, 0));
+        l.add(new MethodInsnNode(INVOKESTATIC, PATCH, "update", "(La/am;)V", false));
+        method(am, "d", "()V").instructions.insert(l);
+
         // --- accessor cho member private / trùng tên (javac không phân biệt được theo kiểu)
         add(am, "scScreen", "()La/aG;", get(GETSTATIC, AI, "a", "La/aG;"));
         add(am, "scHeld", "()[Z", get(GETSTATIC, AI, "f", "[Z"));
@@ -73,8 +80,26 @@ public class ScreenCustomButtonsHook implements Opcodes {
         forward(am, "scUseItem", "a/a/x", "p", "([B)Z");
         add(am, "scBag", "()La/a/H;", new MethodInsnNode(INVOKESTATIC, "a/a/r", "a", "()La/a/r;", false),
                 get(GETFIELD, "a/a/r", "b", "La/a/H;"));
+        // Menu nút bấm gốc ở cạnh dưới màn hình
+        method(read("a/aD"), "a", "(La/O;)V");
+        add(am, "scMenu", "(La/O;)V", get(GETSTATIC, AI, "a", "La/aD;"), self(),
+                new MethodInsnNode(INVOKEVIRTUAL, "a/aD", "a", "(La/O;)V", false));
+        // Nút đậu gốc (tự giữ hồi chiêu 10 giây)
+        add(am, "scEatBean", "(La/am;)V", self(), own(am, "cT", "()V"));
+        forward(am, "scEquip", "a/a/x", "f", "(La/a/H;I)Z");
+        method(read("a/a/x"), "b", "(La/a/H;Z)V");
+        add(am, "scRefresh", "(La/a/H;)V", self(), new InsnNode(ICONST_1),
+                new MethodInsnNode(INVOKESTATIC, "a/a/x", "b", "(La/a/H;Z)V", false));
         playerAccessors(am);
         write(am);
+    }
+
+    /** Hàm mặc đồ từ hành trang (ô i) là private, mở ra cho am.scEquip gọi. */
+    static void openEquip() throws Exception {
+        ClassNode x = read("a/a/x");
+        MethodNode m = method(x, "f", "(La/a/H;I)Z");
+        m.access = m.access & ~ACC_PRIVATE | ACC_PUBLIC;
+        write(x);
     }
 
     static void hookPlayer() throws Exception {
