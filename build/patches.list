@@ -49,7 +49,9 @@ AutoBean
 OutfitSets
 
 # Nhóm 10 - Boss thế giới
-# Bấm boss đang sống trong "Thông báo boss thế giới" để bay thẳng tới map + khu của boss; cần ScreenCustomButtons (kèm build/hooks/BossTeleportHook.java)
+# Bấm boss đang sống trong "Thông báo boss thế giới" để bay thẳng tới map + khu của boss; cần ScreenCustomButtons, WorldDifficulty (kèm build/hooks/BossTeleportHook.java)
 BossTeleport
 # Tháp vô tận: mỗi tầng một boss mạnh dần, thưởng + điểm lưu mỗi 5 tầng, lưu kỷ lục. Vào từ menu Bà Hạt Mít trong Võ đài Sinh tử (kèm build/hooks/InfiniteTowerHook.java)
 InfiniteTower
+# Độ khó thế giới x1 / x3 / x10: boss trâu hơn, đánh đau hơn, rơi đồ gấp N. Chọn khi bấm 1 boss trong "Thông báo boss thế giới"; cần BossTeleport (kèm build/hooks/WorldDifficultyHook.java)
+WorldDifficulty

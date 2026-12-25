@@ -11,6 +11,7 @@ import java.lang.reflect.Field;
  *
  * Bay bằng tàu Capsule gốc nên vẫn bị khoá theo nhiệm vụ. Các map đặc biệt (Căn cứ bí mật,
  * Đấu Trường Sức Mạnh, Cereal, Vampa) đi bằng đúng điểm vào gốc.
+ * Menu này cũng có nút chọn độ khó boss, xem patch/WorldDifficulty.java.
  *
  * Được gọi từ class gốc qua bytecode hook, xem build/hooks/BossTeleportHook.java
  * (các hàm aa.btXxx() cũng do hook đó thêm vào).
@@ -59,12 +60,10 @@ public final class BossTeleport implements aE {
         } catch (Throwable e) {
             System.out.println(">> BOSS TELEPORT: " + name + " " + e);
         }
-        if (target == null) {
-            DH23Access.message(name + ": " + aa_0.btStatus(panel, row));
-            return;
-        }
         O menu = new O("boss teleport");
-        menu.addElement(new bl_0("Bay tới\nchỗ boss", target, 1, null));
+        if (target == null) DH23Access.message(name + ": " + aa_0.btStatus(panel, row));
+        else menu.addElement(new bl_0("Bay tới\nchỗ boss", target, 1, null));
+        WorldDifficulty.addButton(menu, panel);
         aa_0.btMenu(panel, menu);
     }
 
