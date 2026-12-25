@@ -55,3 +55,7 @@ BossTeleport
 InfiniteTower
 # Độ khó thế giới x1 / x3 / x10: boss trâu hơn, đánh đau hơn, rơi đồ gấp N. Chọn khi bấm 1 boss trong "Thông báo boss thế giới"; cần BossTeleport (kèm build/hooks/WorldDifficultyHook.java)
 WorldDifficulty
+
+# Nhóm 11 - Chuyển sinh
+# Đạt 200 tỷ sức mạnh (bậc giới hạn cuối) thì về lại từ đầu, mỗi lần +10% HP / KI / sức đánh vĩnh viễn. Nút "Chuyển sinh" ở Quốc Vương (kèm build/hooks/RebirthHook.java)
+Rebirth
