@@ -25,6 +25,8 @@ BagGrid
 # Nhóm 5 - Nâng cấp
 # Popup nâng cấp có x1 / x10 / x100, dừng khi thành công; mọi chức năng nâng cấp đều không animation (kèm build/hooks/UpgradeMutipleTimesHook.java)
 UpgradeMutipleTimes
+# Bỏ giới hạn cấp nâng trang bị (gốc +8; điều ước nâng găng +7; chuyển hóa +10). Từ +8 trở lên: 70 đá, 2 tỷ vàng, 16% (kèm build/hooks/ItemLevelUnlockHook.java)
+ItemLevelUnlock
 
 # Nhóm 6 - Cửa hàng
 # Nút "Mua nhiều": popup nhập số lượng, giá = đơn giá x số lượng (kèm build/hooks/PurchaseItemMultipleTimesHook.java)
