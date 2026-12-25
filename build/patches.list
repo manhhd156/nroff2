@@ -51,3 +51,5 @@ OutfitSets
 # Nhóm 10 - Boss thế giới
 # Bấm boss đang sống trong "Thông báo boss thế giới" để bay thẳng tới map + khu của boss; cần ScreenCustomButtons (kèm build/hooks/BossTeleportHook.java)
 BossTeleport
+# Tháp vô tận: mỗi tầng một boss mạnh dần, thưởng + điểm lưu mỗi 5 tầng, lưu kỷ lục. Vào từ menu Bà Hạt Mít trong Võ đài Sinh tử (kèm build/hooks/InfiniteTowerHook.java)
+InfiniteTower
